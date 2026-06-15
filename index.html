@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>KSK — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #10101a;
+  --bg3: #16161f;
+  --bg4: #1c1c28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6366f1;
+  --accent2: #8b5cf6;
+  --teal: #14b8a6;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --green: #22c55e;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #475569;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --radius: 12px;
+  --radius2: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+#sidebar{position:fixed;left:0;top:0;width:220px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+.logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo-name{font-size:18px;font-weight:600;letter-spacing:-.3px;background:linear-gradient(135deg,var(--accent),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;padding:12px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius2);cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(99,102,241,.15);color:var(--accent);font-weight:500}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.streak-badge{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius2);padding:10px 12px;font-size:12px;color:var(--amber)}
+.streak-num{font-size:20px;font-weight:600;font-family:var(--mono)}
+
+/* MAIN */
+#main{margin-left:220px;min-height:100vh;padding:32px}
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:28px}
+.page-title{font-size:22px;font-weight:600;letter-spacing:-.3px}
+.page-sub{color:var(--text2);margin-top:4px;font-size:13px}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.card-sm{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* STAT CARDS */
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px}
+.stat-label{font-size:11px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.stat-val{font-size:24px;font-weight:600;font-family:var(--mono);margin-top:4px;letter-spacing:-.5px}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* FORMS */
+input,textarea,select{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);color:var(--text);font-family:var(--sans);font-size:13px;padding:9px 12px;width:100%;outline:none;transition:border .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+select option{background:var(--bg3)}
+label{font-size:12px;color:var(--text2);font-weight:500;display:block;margin-bottom:5px}
+.field{margin-bottom:14px}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:var(--radius2);font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;font-family:var(--sans)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#5254cc}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{color:var(--text);border-color:var(--border2)}
+.btn-teal{background:rgba(20,184,166,.15);color:var(--teal);border:1px solid rgba(20,184,166,.2)}
+.btn-teal:hover{background:rgba(20,184,166,.25)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:rgba(244,63,94,.15);color:var(--rose);border:1px solid rgba(244,63,94,.2)}
+
+/* BADGES */
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-accent{background:rgba(99,102,241,.15);color:#a5b4fc}
+.badge-teal{background:rgba(20,184,166,.12);color:var(--teal)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.badge-rose{background:rgba(244,63,94,.12);color:var(--rose)}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green)}
+
+/* AI CHAT */
+#chat-messages{height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:82%;padding:11px 14px;border-radius:12px;font-size:13px;line-height:1.7}
+.msg-user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg-ai{background:var(--bg3);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;color:var(--text)}
+.msg-ai code{font-family:var(--mono);background:var(--bg4);padding:1px 5px;border-radius:4px;font-size:12px}
+.chat-input-area{border-top:1px solid var(--border);padding:14px;display:flex;gap:10px;background:var(--bg2);border-radius:0 0 var(--radius) var(--radius)}
+.chat-input-area textarea{min-height:44px;max-height:120px}
+.typing{display:flex;align-items:center;gap:6px;color:var(--text3);font-size:12px;padding:4px 0}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:blink 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+/* QUIZ */
+.quiz-opt{display:block;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius2);cursor:pointer;margin-bottom:8px;transition:all .15s;background:var(--bg3);color:var(--text2);font-size:13px;width:100%;text-align:left}
+.quiz-opt:hover{border-color:var(--accent);color:var(--text)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(34,197,94,.1);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--rose);background:rgba(244,63,94,.1);color:var(--rose)}
+
+/* TRACKER */
+.tracker-day{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all .15s}
+.tracker-day.done{background:rgba(99,102,241,.3);border:1px solid var(--accent)}
+.tracker-day.empty{background:var(--bg3);border:1px solid var(--border);color:var(--text3)}
+.tracker-day.today{border:1px solid var(--teal);color:var(--teal)}
+
+/* PROGRESS BAR */
+.progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s}
+
+/* PROPOSAL */
+.proposal-out{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:18px;font-size:13px;line-height:1.8;color:var(--text);min-height:120px;white-space:pre-wrap;font-family:var(--sans)}
+
+/* POMODORO */
+.timer-display{font-size:64px;font-family:var(--mono);font-weight:300;letter-spacing:-2px;text-align:center;padding:20px 0}
+.timer-ring{width:180px;height:180px;margin:0 auto;position:relative}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:4}
+
+/* JOURNAL */
+.journal-entry{border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:10px;background:var(--bg3)}
+.journal-date{font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:6px}
+.journal-text{font-size:13px;color:var(--text2);line-height:1.6}
+.journal-reflection{font-size:12px;color:var(--accent);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-style:italic}
+
+/* INCOME */
+.income-bar-wrap{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.income-bar-label{font-size:12px;color:var(--text2);width:80px;flex-shrink:0}
+.income-bar{flex:1;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.income-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:4px}
+
+/* BOM */
+.bom-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.bom-total{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);border-radius:var(--radius2);padding:12px 16px;text-align:right}
+
+/* SCROLL */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* TABS */
+.tab-bar{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{padding:9px 16px;font-size:13px;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+
+/* NOTIFICATION */
+.notif{position:fixed;top:20px;right:20px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px 16px;font-size:13px;color:var(--text);z-index:999;transform:translateX(120%);transition:transform .3s;max-width:280px}
+.notif.show{transform:translateX(0)}
+.notif-success{border-left:3px solid var(--green)}
+.notif-info{border-left:3px solid var(--accent)}
+
+/* ENGLISH PRACTICE */
+.scenario-card{border:1px solid var(--border2);border-radius:var(--radius);padding:16px;background:var(--bg3);margin-bottom:14px}
+.scenario-role{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:6px}
+.scenario-msg{font-size:13px;line-height:1.7;color:var(--text)}
+
+/* DASHBOARD HOME */
+.welcome-bar{background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(20,184,166,.05));border:1px solid rgba(99,102,241,.2);border-radius:var(--radius);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.welcome-name{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.welcome-date{font-size:12px;color:var(--text2);margin-top:3px}
+.quick-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* SCHEME CHECKER */
+.scheme-result{border:1px solid var(--border);border-radius:var(--radius2);padding:14px;margin-bottom:10px;background:var(--bg3)}
+.scheme-name{font-size:13px;font-weight:500;color:var(--text)}
+.scheme-desc{font-size:12px;color:var(--text2);margin-top:4px}
+.scheme-link{font-size:12px;color:var(--accent);text-decoration:none;margin-top:6px;display:inline-block}
+
+/* SYMPTOM */
+.symptom-tag{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;margin:3px}
+.symptom-tag.selected{background:rgba(99,102,241,.15);border-color:var(--accent);color:var(--accent)}
+
+@media(max-width:768px){
+  #sidebar{transform:translateX(-220px)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0;padding:16px}
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="notification" class="notif notif-success"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo">
+    <div class="logo-name">KSK Center</div>
+    <div class="logo-sub">// command_center v1.0</div>
+  </div>
+  <nav>
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section">AI Tools</div>
+    <button class="nav-item" onclick="showPage('mentor')" data-page="mentor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/><circle cx="19" cy="5" r="3" fill="currentColor" stroke="none"/></svg>
+      AI Mentor
+    </button>
+    <button class="nav-item" onclick="showPage('proposal')" data-page="proposal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Proposal Writer
+    </button>
+    <button class="nav-item" onclick="showPage('english')" data-page="english">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      English Coach
+    </button>
+    <button class="nav-item" onclick="showPage('health')" data-page="health">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Health Advisor
+    </button>
+    <button class="nav-item" onclick="showPage('legal')" data-page="legal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Legal Guide
+    </button>
+    <button class="nav-item" onclick="showPage('schemes')" data-page="schemes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Scheme Finder
+    </button>
+
+    <div class="nav-section">Build</div>
+    <button class="nav-item" onclick="showPage('projects')" data-page="projects">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Projects
+    </button>
+    <button class="nav-item" onclick="showPage('bom')" data-page="bom">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      BOM Calculator
+    </button>
+    <button class="nav-item" onclick="showPage('quiz')" data-page="quiz">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Tech Quiz
+    </button>
+
+    <div class="nav-section">Focus</div>
+    <button class="nav-item" onclick="showPage('tracker')" data-page="tracker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Study Tracker
+    </button>
+    <button class="nav-item" onclick="showPage('income')" data-page="income">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Income Tracker
+    </button>
+    <button class="nav-item" onclick="showPage('pomodoro')" data-page="pomodoro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Focus Timer
+    </button>
+    <button class="nav-item" onclick="showPage('journal')" data-page="journal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Journal
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="streak-badge">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:3px">🔥 Study streak</div>
+      <span class="streak-num" id="streak-num">0</span>
+      <span style="font-size:12px;color:var(--amber)"> days</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div id="page-dashboard" class="page active">
+  <div class="welcome-bar">
+    <div>
+      <div class="welcome-name" id="welcome-greeting">Good morning, K 👋</div>
+      <div class="welcome-date" id="welcome-date"></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text2)">Embedded Systems Engineer · IoT Product Developer · Hyderabad</div>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Today's focus</div>
+      <div style="font-size:13px;color:var(--text2)" id="today-focus">Set in Study Tracker</div>
+    </div>
+  </div>
+
+  <div class="grid4" style="margin-bottom:20px">
+    <div class="stat">
+      <div class="stat-label">Study streak</div>
+      <div class="stat-val" id="dash-streak" style="color:var(--amber)">0</div>
+      <div class="stat-sub">days in a row</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Sessions today</div>
+      <div class="stat-val" id="dash-sessions" style="color:var(--teal)">0</div>
+      <div class="stat-sub">focus sessions</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Income this month</div>
+      <div class="stat-val" id="dash-income" style="color:var(--green)">₹0</div>
+      <div class="stat-sub">freelance earned</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Quiz score</div>
+      <div class="stat-val" id="dash-quiz" style="color:var(--accent)">—</div>
+      <div class="stat-sub">last attempt</div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:14px;color:var(--text)">Active projects</div>
+      <div id="dash-projects-list">
+        <div style="font-size:12px;color:var(--text3)">No projects added yet — go to Projects tab</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:14px;color:var(--text)">Quick actions</div>
+      <div class="quick-actions">
+        <button class="btn btn-teal btn-sm" onclick="showPage('mentor')">Ask AI Mentor</button>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('proposal')">Write Proposal</button>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('quiz')">Take Quiz</button>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('pomodoro')">Start Focus</button>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('journal')">Write Journal</button>
+        <button class="btn btn-secondary btn-sm" onclick="showPage('english')">Practice English</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;margin-bottom:14px">30-day roadmap progress</div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+        <span>C Programming mastery</span><span id="c-prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="c-prog-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+        <span>Upwork profile setup</span><span id="upwork-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="upwork-bar" style="width:0%;background:linear-gradient(90deg,var(--teal),#06b6d4)"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
+        <span>Health dashboard MVP</span><span id="mvp-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="mvp-bar" style="width:0%;background:linear-gradient(90deg,var(--amber),var(--rose))"></div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <div><label>C Progress %</label><input type="number" min="0" max="100" id="c-input" placeholder="0" style="width:70px" oninput="updateProgress()"/></div>
+      <div><label>Upwork %</label><input type="number" min="0" max="100" id="upwork-input" placeholder="0" style="width:70px" oninput="updateProgress()"/></div>
+      <div><label>MVP %</label><input type="number" min="0" max="100" id="mvp-input" placeholder="0" style="width:70px" oninput="updateProgress()"/></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AI MENTOR ===== -->
+<div id="page-mentor" class="page">
+  <div class="page-header">
+    <div class="page-title">AI Mentor</div>
+    <div class="page-sub">Your personal embedded systems coach, career advisor, and problem solver</div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--text3)">Quick ask:</span>
+      <button class="btn btn-secondary btn-sm" onclick="quickAsk('Explain MQTT QoS levels with ESP32 example')">MQTT QoS</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickAsk('How do I price my first Upwork embedded systems project?')">Upwork pricing</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickAsk('Review my Vital Nova Pod project and suggest improvements')">Review Vital Nova Pod</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickAsk('Give me a C pointer exercise for embedded systems')">C pointers exercise</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickAsk('What should I learn next after ESP32 for career growth?')">What to learn next</button>
+    </div>
+    <div id="chat-messages">
+      <div class="msg msg-ai">Hi K! I'm your personal AI mentor. I know your full background — ECE grad, ESP32, IoT projects, health-tech direction, freelancing goals. Ask me anything: technical concepts, career advice, project feedback, Upwork strategy, or just think out loud. I'm here.</div>
+    </div>
+    <div id="typing-indicator" style="display:none;padding:6px 16px"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div><span>thinking...</span></div></div>
+    <div class="chat-input-area">
+      <textarea id="chat-input" placeholder="Ask anything — technical, career, project, life..." rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+      <button class="btn btn-primary" onclick="sendChat()" style="align-self:flex-end;white-space:nowrap">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PROPOSAL WRITER ===== -->
+<div id="page-proposal" class="page">
+  <div class="page-header">
+    <div class="page-title">Proposal Writer</div>
+    <div class="page-sub">Generate professional Upwork proposals for embedded systems projects in seconds</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>Client's project title</label><input id="prop-title" placeholder="e.g. ESP32 IoT sensor dashboard"/></div>
+      <div class="field"><label>Project type</label>
+        <select id="prop-type">
+          <option>Firmware development (ESP32/Arduino)</option>
+          <option>IoT sensor integration</option>
+          <option>MQTT / cloud connectivity</option>
+          <option>PCB design and prototyping</option>
+          <option>Health monitoring device</option>
+          <option>Industrial automation IoT</option>
+          <option>Custom embedded system</option>
+        </select>
+      </div>
+      <div class="field"><label>Client's key requirement (paste from job post)</label><textarea id="prop-req" placeholder="Paste the main requirement or job description here..."></textarea></div>
+      <div class="field"><label>Your bid rate (₹ or $)</label><input id="prop-rate" placeholder="e.g. ₹2500/hr or $15/hr"/></div>
+      <button class="btn btn-primary" onclick="generateProposal()" style="width:100%">Generate proposal</button>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">Generated proposal</div>
+      <div class="proposal-out" id="proposal-output">Your professional proposal will appear here...</div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:10px" onclick="copyProposal()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ENGLISH COACH ===== -->
+<div id="page-english" class="page">
+  <div class="page-header">
+    <div class="page-title">English Coach</div>
+    <div class="page-sub">Practice professional English for client calls, interviews, and investor pitches</div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="field"><label>Choose scenario</label>
+        <select id="eng-scenario">
+          <option>Client discovery call — understanding requirements</option>
+          <option>Upwork client — explaining your approach</option>
+          <option>Technical interview — embedded systems role</option>
+          <option>Investor pitch — IoT health startup</option>
+          <option>Cold email follow-up call</option>
+          <option>Negotiating project rate</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="startScenario()" style="width:100%;margin-bottom:16px">Start scenario</button>
+      <div id="scenario-area" style="display:none">
+        <div class="scenario-card">
+          <div class="scenario-role" id="sc-role">Client</div>
+          <div class="scenario-msg" id="sc-msg">Loading scenario...</div>
+        </div>
+        <div class="field"><label>Your reply</label><textarea id="eng-reply" placeholder="Type your professional response..." rows="4"></textarea></div>
+        <button class="btn btn-teal" onclick="submitReply()" style="width:100%">Get feedback</button>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">AI feedback</div>
+      <div class="proposal-out" id="eng-feedback" style="min-height:200px">Feedback on your reply will appear here. The AI will rate your professionalism, grammar, tone, and suggest exact improvements.</div>
+      <div style="margin-top:14px">
+        <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">Telugu speaker tips</div>
+        <div class="card-sm" style="font-size:12px;line-height:1.8;color:var(--text2)">
+          • Say <span style="color:var(--accent)">"I will"</span> not "I'll be doing"<br>
+          • Say <span style="color:var(--accent)">"Can you clarify"</span> not "Please tell me what you mean"<br>
+          • Avoid <span style="color:var(--rose)">"itself"</span> filler — e.g. "the system itself works"<br>
+          • Pause before answering — sounds confident, not nervous
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEALTH ADVISOR ===== -->
+<div id="page-health" class="page">
+  <div class="page-header">
+    <div class="page-title">Health Advisor</div>
+    <div class="page-sub">Describe symptoms in plain language — get clear guidance on what to do next</div>
+  </div>
+  <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius2);padding:12px 14px;margin-bottom:20px;font-size:12px;color:var(--amber)">
+    This tool gives general health information only. For emergencies call 108 immediately. Always consult a qualified doctor for diagnosis and treatment.
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>Describe your symptoms</label><textarea id="sym-input" placeholder="e.g. headache since 2 days, mild fever, body aches, no cough..." rows="4"></textarea></div>
+      <div class="field"><label>Duration</label>
+        <select id="sym-duration">
+          <option>Just started (today)</option>
+          <option>1-2 days</option>
+          <option>3-7 days</option>
+          <option>More than a week</option>
+        </select>
+      </div>
+      <div class="field"><label>Severity</label>
+        <select id="sym-severity">
+          <option>Mild — can do daily activities</option>
+          <option>Moderate — affects daily activities</option>
+          <option>Severe — cannot do daily activities</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="checkHealth()" style="width:100%">Get health guidance</button>
+    </div>
+    <div class="proposal-out" id="health-output" style="min-height:300px">Your health guidance will appear here with clear next steps, possible causes, and when to see a doctor.</div>
+  </div>
+</div>
+
+<!-- ===== LEGAL GUIDE ===== -->
+<div id="page-legal" class="page">
+  <div class="page-header">
+    <div class="page-title">Legal Guide</div>
+    <div class="page-sub">Know your rights — plain language guidance for any legal situation in India</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>Your situation</label>
+        <select id="legal-type">
+          <option>Police complaint / FIR</option>
+          <option>Consumer complaint</option>
+          <option>Property / rent dispute</option>
+          <option>Freelance contract dispute</option>
+          <option>Startup / business registration</option>
+          <option>RTI filing</option>
+          <option>Labour rights / employment</option>
+          <option>Online fraud / cybercrime</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field"><label>Describe your situation briefly</label><textarea id="legal-desc" placeholder="What happened? What do you need to know or do?" rows="4"></textarea></div>
+      <button class="btn btn-primary" onclick="getLegal()" style="width:100%">Get legal guidance</button>
+    </div>
+    <div class="proposal-out" id="legal-output" style="min-height:300px">Plain-language legal steps will appear here — your rights, what to do first, what forms/authorities are involved, and free resources available to you.</div>
+  </div>
+</div>
+
+<!-- ===== SCHEME FINDER ===== -->
+<div id="page-schemes" class="page">
+  <div class="page-header">
+    <div class="page-title">Government Scheme Finder</div>
+    <div class="page-sub">Find every central and state scheme you qualify for — with direct apply links</div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="grid2">
+      <div>
+        <div class="field"><label>Category</label>
+          <select id="sch-cat">
+            <option>Student / recent graduate</option>
+            <option>Entrepreneur / startup</option>
+            <option>Farmer / agriculture</option>
+            <option>Below poverty line</option>
+            <option>Women entrepreneur</option>
+            <option>MSME / small business</option>
+          </select>
+        </div>
+        <div class="field"><label>State</label>
+          <select id="sch-state">
+            <option>Telangana</option>
+            <option>Andhra Pradesh</option>
+            <option>Karnataka</option>
+            <option>Maharashtra</option>
+            <option>Tamil Nadu</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="field"><label>Annual income (approx)</label>
+          <select id="sch-income">
+            <option>Below ₹1 lakh</option>
+            <option>₹1–3 lakh</option>
+            <option>₹3–8 lakh</option>
+            <option>Above ₹8 lakh</option>
+          </select>
+        </div>
+        <div class="field"><label>Specific need</label>
+          <select id="sch-need">
+            <option>Startup funding / loan</option>
+            <option>Skill development</option>
+            <option>Equipment subsidy</option>
+            <option>Housing</option>
+            <option>Healthcare</option>
+            <option>Education</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="findSchemes()">Find schemes I qualify for</button>
+  </div>
+  <div id="schemes-output"></div>
+</div>
+
+<!-- ===== PROJECTS ===== -->
+<div id="page-projects" class="page">
+  <div class="page-header">
+    <div class="page-title">Project Dashboard</div>
+    <div class="page-sub">Track every build — status, next steps, GitHub links</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openAddProject()">+ Add project</button>
+  </div>
+  <div id="add-project-form" class="card" style="display:none;margin-bottom:20px">
+    <div class="grid2">
+      <div>
+        <div class="field"><label>Project name</label><input id="proj-name" placeholder="e.g. Vital Nova Pod"/></div>
+        <div class="field"><label>Description</label><textarea id="proj-desc" placeholder="What it does..." rows="2"></textarea></div>
+        <div class="field"><label>Tech stack</label><input id="proj-tech" placeholder="ESP32, MAX30102, MQTT, React..."/></div>
+      </div>
+      <div>
+        <div class="field"><label>Status</label>
+          <select id="proj-status">
+            <option>Planning</option>
+            <option>In progress</option>
+            <option>Testing</option>
+            <option>Complete</option>
+            <option>On hold</option>
+          </select>
+        </div>
+        <div class="field"><label>GitHub URL</label><input id="proj-github" placeholder="https://github.com/..."/></div>
+        <div class="field"><label>Next step</label><input id="proj-next" placeholder="What needs to happen next?"/></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="saveProject()">Save project</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('add-project-form').style.display='none'">Cancel</button>
+    </div>
+  </div>
+  <div id="projects-list"></div>
+</div>
+
+<!-- ===== BOM CALCULATOR ===== -->
+<div id="page-bom" class="page">
+  <div class="page-header">
+    <div class="page-title">BOM Cost Calculator</div>
+    <div class="page-sub">Calculate component costs from Indian suppliers — Robu, LCSC, Robocraze</div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+      <input id="bom-comp" placeholder="Component name" style="flex:2;min-width:140px"/>
+      <input id="bom-qty" type="number" placeholder="Qty" style="width:70px" min="1" value="1"/>
+      <input id="bom-price" type="number" placeholder="Price ₹" style="width:90px"/>
+      <select id="bom-supplier" style="width:120px">
+        <option>Robu</option>
+        <option>LCSC</option>
+        <option>Robocraze</option>
+        <option>Amazon</option>
+        <option>Other</option>
+      </select>
+      <button class="btn btn-primary" onclick="addBomItem()">Add</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('ESP32-WROOM-32',1,320,'Robu')">+ ESP32</button>
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('MAX30102 SpO2',1,180,'Robu')">+ MAX30102</button>
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('BME280',1,120,'Robu')">+ BME280</button>
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('OLED 0.96\"',1,90,'Robu')">+ OLED</button>
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('LiPo 1000mAh',1,220,'Robu')">+ LiPo</button>
+      <button class="btn btn-secondary btn-sm" onclick="addPreset('PCB fabrication',1,400,'LCSC')">+ PCB</button>
+    </div>
+    <div id="bom-list"></div>
+    <div class="bom-total" id="bom-total" style="display:none">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Total BOM cost</div>
+      <div style="font-size:22px;font-weight:600;font-family:var(--mono);color:var(--accent)" id="bom-total-val">₹0</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px" id="bom-margin-hint"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="page-quiz" class="page">
+  <div class="page-header">
+    <div class="page-title">Tech Quiz</div>
+    <div class="page-sub">Daily embedded systems and C programming questions — build real depth</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span class="badge badge-accent" id="quiz-topic">C Programming</span>
+          <span style="font-size:12px;color:var(--text3);margin-left:10px">Q <span id="quiz-qnum">1</span> of 5</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="loadQuiz()">New set</button>
+      </div>
+      <div id="quiz-question" style="font-size:14px;font-weight:500;line-height:1.6;margin-bottom:16px;color:var(--text)">Click "New set" to begin your quiz session</div>
+      <div id="quiz-options"></div>
+      <div id="quiz-explanation" style="display:none;margin-top:12px;padding:12px;background:var(--bg3);border-radius:var(--radius2);font-size:12px;color:var(--text2);line-height:1.7;border-left:3px solid var(--accent)"></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:14px">Session score</div>
+      <div class="stat" style="margin-bottom:12px">
+        <div class="stat-label">Correct</div>
+        <div class="stat-val" id="quiz-correct" style="color:var(--green)">0</div>
+      </div>
+      <div class="stat" style="margin-bottom:12px">
+        <div class="stat-label">Wrong</div>
+        <div class="stat-val" id="quiz-wrong" style="color:var(--rose)">0</div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">Topic filter</div>
+      <select id="quiz-filter" style="margin-bottom:12px">
+        <option>All topics</option>
+        <option>C Programming</option>
+        <option>ESP32 / Arduino</option>
+        <option>IoT Protocols</option>
+        <option>Embedded Systems</option>
+        <option>Sensor Interfacing</option>
+      </select>
+      <button class="btn btn-teal" onclick="loadQuiz()" style="width:100%">Load new questions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STUDY TRACKER ===== -->
+<div id="page-tracker" class="page">
+  <div class="page-header">
+    <div class="page-title">Study Tracker</div>
+    <div class="page-sub">Log what you learn every day — build your streak and roadmap progress</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>What did you study today?</label><input id="study-topic" placeholder="e.g. C pointers and memory management"/></div>
+      <div class="field"><label>Hours studied</label><input type="number" id="study-hours" min="0.5" max="12" step="0.5" placeholder="2.5"/></div>
+      <div class="field"><label>Key learnings (optional)</label><textarea id="study-notes" placeholder="Write what you understood or struggled with..." rows="3"></textarea></div>
+      <button class="btn btn-primary" onclick="logStudy()" style="width:100%">Log today's study</button>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:500;margin-bottom:12px">This month</div>
+        <div id="tracker-grid" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">Recent logs</div>
+        <div id="study-log-list" style="max-height:180px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INCOME TRACKER ===== -->
+<div id="page-income" class="page">
+  <div class="page-header">
+    <div class="page-title">Income Tracker</div>
+    <div class="page-sub">Set your freelance targets and track every rupee earned</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>Monthly target (₹)</label><input type="number" id="income-target" placeholder="10000" oninput="updateIncomeGoal()"/></div>
+      <div style="font-size:13px;font-weight:500;margin-bottom:12px;margin-top:4px">Log a project payment</div>
+      <div class="field"><label>Client / project name</label><input id="inc-client" placeholder="e.g. IoT dashboard for Ravi Industries"/></div>
+      <div class="field"><label>Amount earned (₹)</label><input type="number" id="inc-amount" placeholder="5000"/></div>
+      <div class="field"><label>Date</label><input type="date" id="inc-date"/></div>
+      <button class="btn btn-primary" onclick="logIncome()" style="width:100%">Log payment</button>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div style="font-size:13px;font-weight:500;margin-bottom:14px">Monthly progress</div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Earned vs target</div>
+        <div class="progress-bar" style="height:10px;margin-bottom:10px"><div class="progress-fill" id="income-bar-fill" style="width:0%;background:linear-gradient(90deg,var(--green),var(--teal))"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2)">
+          <span>Earned: <strong id="income-earned-val" style="color:var(--green)">₹0</strong></span>
+          <span>Target: <strong id="income-target-val">₹0</strong></span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:13px;font-weight:500;margin-bottom:10px">Payment history</div>
+        <div id="income-log" style="max-height:200px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== POMODORO ===== -->
+<div id="page-pomodoro" class="page">
+  <div class="page-header">
+    <div class="page-title">Focus Timer</div>
+    <div class="page-sub">Deep work sessions with Pomodoro — track every hour you put in</div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="text-align:center">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px" id="timer-mode">Focus session</div>
+      <div class="timer-display" id="timer-display">25:00</div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px">
+        <button class="btn btn-primary" id="timer-btn" onclick="toggleTimer()">Start</button>
+        <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" onclick="setTimer(25,'Focus session')">25 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimer(50,'Deep work')">50 min</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimer(5,'Short break')">5 min break</button>
+        <button class="btn btn-secondary btn-sm" onclick="setTimer(15,'Long break')">15 min break</button>
+      </div>
+      <div class="field" style="margin-top:16px;text-align:left"><label>Working on</label><input id="focus-task" placeholder="What are you building/studying?"/></div>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:500;margin-bottom:14px">Today's sessions</div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="stat"><div class="stat-label">Sessions done</div><div class="stat-val" id="pomo-count" style="color:var(--accent)">0</div></div>
+        <div class="stat"><div class="stat-label">Focus minutes</div><div class="stat-val" id="pomo-mins" style="color:var(--teal)">0</div></div>
+      </div>
+      <div id="pomo-log" style="max-height:250px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOURNAL ===== -->
+<div id="page-journal" class="page">
+  <div class="page-header">
+    <div class="page-title">Daily Journal</div>
+    <div class="page-sub">Write, reflect, grow — private and stored locally on your device</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="field"><label>Today's wins</label><textarea id="j-wins" placeholder="What went well today? What did you build or learn?" rows="3"></textarea></div>
+      <div class="field"><label>Blockers</label><textarea id="j-block" placeholder="What slowed you down? What's confusing you?" rows="3"></textarea></div>
+      <div class="field"><label>Tomorrow's plan</label><textarea id="j-plan" placeholder="What's the one most important thing tomorrow?" rows="2"></textarea></div>
+      <button class="btn btn-primary" onclick="saveJournal()" style="width:100%">Save + get AI reflection</button>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:500">Past entries</div>
+      <div id="journal-list" style="max-height:500px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+const CLAUDE_SYS = `You are KSK's personal AI mentor. KSK is Kethur Sai Krishna — ECE graduate from Hyderabad, India specializing in embedded systems and IoT. His projects: Vital Nova Pod (ESP32 baby monitor with MAX30102, BME280, MQTT), VitaWatch (ESP32-S3 wearable), NOVA EAR (ECG earring concept), NE555 pneumatic compression device. His goals: embedded systems freelancing on Upwork, building a rural IoT health dashboard startup, eventually founding a product company. His skills: ESP32, Arduino, C (Arduino level, working toward bare-metal), MQTT, sensor interfacing, Python basics, Git. He's based in Hyderabad, prefers Robu/LCSC for components. Be a direct, practical mentor. Give concrete steps, real code examples, honest advice. Never be vague.`;
+
+let chatHistory = [];
+let quizData = [], quizIdx = 0, quizCorrect = 0, quizWrong = 0;
+let timerInterval = null, timerSeconds = 25*60, timerRunning = false, timerMinutes = 25;
+let pomodoroCount = 0, pomodoroMins = 0;
+let bomItems = [];
+
+// ---- NAVIGATION ----
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelector(`[data-page="${id}"]`).classList.add('active');
+  if (id === 'dashboard') refreshDashboard();
+}
+
+// ---- NOTIFICATION ----
+function notify(msg, type='success') {
+  const n = document.getElementById('notification');
+  n.textContent = msg;
+  n.className = `notif notif-${type} show`;
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// ---- DASHBOARD ----
+function refreshDashboard() {
+  const now = new Date();
+  const hr = now.getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('welcome-greeting').textContent = `${greet}, K 👋`;
+  document.getElementById('welcome-date').textContent = now.toLocaleDateString('en-IN', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const streak = parseInt(localStorage.getItem('streak') || 0);
+  document.getElementById('dash-streak').textContent = streak;
+  document.getElementById('streak-num').textContent = streak;
+  document.getElementById('dash-sessions').textContent = localStorage.getItem('pomo-today') || 0;
+
+  const income = JSON.parse(localStorage.getItem('income-log') || '[]');
+  const thisMonth = now.getMonth();
+  const earned = income.filter(i => new Date(i.date).getMonth() === thisMonth).reduce((a,b) => a + b.amount, 0);
+  document.getElementById('dash-income').textContent = '₹' + earned.toLocaleString('en-IN');
+  document.getElementById('dash-quiz').textContent = localStorage.getItem('last-quiz-score') || '—';
+
+  const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+  const pl = document.getElementById('dash-projects-list');
+  if (projects.length === 0) {
+    pl.innerHTML = '<div style="font-size:12px;color:var(--text3)">No projects added yet — go to Projects tab</div>';
+  } else {
+    pl.innerHTML = projects.slice(0,4).map(p => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-size:13px;font-weight:500">${p.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${p.next || 'No next step set'}</div>
+        </div>
+        <span class="badge ${statusBadge(p.status)}">${p.status}</span>
+      </div>`).join('');
+  }
+
+  const prog = JSON.parse(localStorage.getItem('progress') || '{}');
+  ['c','upwork','mvp'].forEach(k => {
+    const el = document.getElementById(`${k}-input`);
+    if (el && prog[k]) el.value = prog[k];
+  });
+  updateProgress();
+}
+
+function statusBadge(s) {
+  return {Planning:'badge-amber','In progress':'badge-accent',Testing:'badge-teal',Complete:'badge-green','On hold':'badge-rose'}[s] || 'badge-accent';
+}
+
+function updateProgress() {
+  const keys = ['c','upwork','mvp'];
+  const prog = {};
+  keys.forEach(k => {
+    const val = Math.min(100, Math.max(0, parseInt(document.getElementById(`${k}-input`)?.value || 0)));
+    prog[k] = val;
+    const bar = document.getElementById(`${k}-bar`);
+    const pct = document.getElementById(`${k}-pct`);
+    if (bar) bar.style.width = val + '%';
+    if (pct) pct.textContent = val + '%';
+  });
+  localStorage.setItem('progress', JSON.stringify(prog));
+}
+
+// ---- AI MENTOR ----
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  addChatMsg(msg, 'user');
+  chatHistory.push({role:'user', content: msg});
+  document.getElementById('typing-indicator').style.display = 'block';
+  scrollChat();
+  const reply = await callClaude(chatHistory, CLAUDE_SYS);
+  document.getElementById('typing-indicator').style.display = 'none';
+  chatHistory.push({role:'assistant', content: reply});
+  addChatMsg(reply, 'ai');
+  scrollChat();
+}
+
+function quickAsk(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+function addChatMsg(text, role) {
+  const wrap = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  div.textContent = text;
+  wrap.appendChild(div);
+}
+
+function scrollChat() {
+  const c = document.getElementById('chat-messages');
+  c.scrollTop = c.scrollHeight;
+}
+
+// ---- PROPOSAL WRITER ----
+async function generateProposal() {
+  const title = document.getElementById('prop-title').value;
+  const type = document.getElementById('prop-type').value;
+  const req = document.getElementById('prop-req').value;
+  const rate = document.getElementById('prop-rate').value;
+  const out = document.getElementById('proposal-output');
+  out.textContent = 'Writing your proposal...';
+  const prompt = `Write a professional Upwork proposal for KSK (Kethur Sai Krishna), an embedded systems engineer from Hyderabad.
+
+Job title: ${title}
+Project type: ${type}
+Client requirement: ${req}
+KSK's rate: ${rate}
+
+His background: ESP32, Arduino, IoT systems, MQTT, sensor interfacing, health-tech projects (Vital Nova Pod, VitaWatch). Write a 150-200 word proposal that sounds confident, specific, and professional — not generic. Reference his real experience. Include: hook line, relevant experience, approach to this project, call to action. Plain text only, no markdown.`;
+  const reply = await callClaude([{role:'user', content: prompt}], 'You are an expert Upwork proposal writer specializing in embedded systems and IoT freelancers in India.');
+  out.textContent = reply;
+}
+
+function copyProposal() {
+  const text = document.getElementById('proposal-output').textContent;
+  navigator.clipboard.writeText(text);
+  notify('Proposal copied to clipboard!');
+}
+
+// ---- ENGLISH COACH ----
+async function startScenario() {
+  const sc = document.getElementById('eng-scenario').value;
+  document.getElementById('scenario-area').style.display = 'block';
+  document.getElementById('sc-msg').textContent = 'Loading...';
+  const prompt = `You are playing a role in an English conversation practice exercise for KSK, an embedded systems engineer from Hyderabad trying to improve professional English.
+
+Scenario: ${sc}
+
+Open the conversation as the other party (client/interviewer/investor). Write ONE realistic opening statement or question that they would say. Keep it natural. Just the dialogue, no labels.`;
+  const reply = await callClaude([{role:'user',content:prompt}], 'You are a professional conversation simulator for English practice.');
+  const roleMap = {'Client discovery call':'Client','Upwork client':'Client','Technical interview':'Interviewer','Investor pitch':'Investor','Cold email follow-up':'Client','Negotiating project rate':'Client'};
+  const role = Object.keys(roleMap).find(k => sc.startsWith(k)) || 'Other party';
+  document.getElementById('sc-role').textContent = roleMap[role] || role;
+  document.getElementById('sc-msg').textContent = reply;
+  document.getElementById('eng-feedback').textContent = 'Type your reply and click "Get feedback"';
+}
+
+async function submitReply() {
+  const scenario = document.getElementById('eng-scenario').value;
+  const theirMsg = document.getElementById('sc-msg').textContent;
+  const myReply = document.getElementById('eng-reply').value;
+  const fb = document.getElementById('eng-feedback');
+  fb.textContent = 'Analyzing your reply...';
+  const prompt = `KSK is a Telugu-speaking engineer from Hyderabad practicing professional English.
+
+Scenario: ${scenario}
+Their message: "${theirMsg}"
+KSK's reply: "${myReply}"
+
+Give honest, specific feedback:
+1. What was good (1-2 sentences)
+2. Grammar/language issues found (list specific fixes)
+3. Tone and professionalism rating (1-10)
+4. A better version of their reply
+5. One tip specifically for Telugu speakers
+
+Be direct and helpful. No fluff.`;
+  const reply = await callClaude([{role:'user',content:prompt}], 'You are an English communication coach for non-native speakers in professional settings.');
+  fb.textContent = reply;
+}
+
+// ---- HEALTH ADVISOR ----
+async function checkHealth() {
+  const sym = document.getElementById('sym-input').value;
+  const dur = document.getElementById('sym-duration').value;
+  const sev = document.getElementById('sym-severity').value;
+  const out = document.getElementById('health-output');
+  out.textContent = 'Analyzing symptoms...';
+  const prompt = `A person in Hyderabad, India describes these health symptoms: "${sym}". Duration: ${dur}. Severity: ${sev}.
+
+Provide:
+1. Possible causes (2-3 most likely, in plain language)
+2. Immediate home steps they can take
+3. When to see a doctor (specific warning signs)
+4. Nearest type of facility to visit in Hyderabad if needed
+5. Any relevant diet/hydration advice
+
+IMPORTANT: End with "This is general health information only. Please consult a qualified doctor for diagnosis." Be clear and direct. No jargon.`;
+  const reply = await callClaude([{role:'user',content:prompt}], 'You are a health information assistant providing general wellness guidance. Always recommend professional medical consultation.');
+  out.textContent = reply;
+}
+
+// ---- LEGAL GUIDE ----
+async function getLegal() {
+  const type = document.getElementById('legal-type').value;
+  const desc = document.getElementById('legal-desc').value;
+  const out = document.getElementById('legal-output');
+  out.textContent = 'Looking up your legal situation...';
+  const prompt = `A person in Telangana, India has this legal situation:
+Type: ${type}
+Description: "${desc}"
+
+Provide in plain, simple English:
+1. Their basic rights in this situation
+2. Step-by-step what to do (numbered, specific)
+3. Which authority/office to approach
+4. Any forms or documents needed
+5. Free legal resources available in India (National Legal Services Authority, etc.)
+
+Be specific to Indian law and Telangana state. Use simple language. No complex legal jargon.`;
+  const reply = await callClaude([{role:'user',content:prompt}], 'You are a legal information guide for India. Provide general legal awareness. Always recommend consulting a qualified lawyer for specific advice.');
+  out.textContent = reply;
+}
+
+// ---- SCHEME FINDER ----
+async function findSchemes() {
+  const cat = document.getElementById('sch-cat').value;
+  const state = document.getElementById('sch-state').value;
+  const income = document.getElementById('sch-income').value;
+  const need = document.getElementById('sch-need').value;
+  const out = document.getElementById('schemes-output');
+  out.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:16px">Finding schemes...</div>';
+  const prompt = `A person in ${state}, India matches: Category: ${cat}, Annual income: ${income}, Need: ${need}.
+
+List 4-6 real government schemes they likely qualify for. For each scheme return JSON array:
+[{"name":"...", "description":"...(1 sentence)", "benefit":"...", "applyLink":"..."}]
+
+Include both central and state schemes. Use real scheme names. Return ONLY the JSON array, no other text.`;
+  const reply = await callClaude([{role:'user',content:prompt}], 'You are a government scheme advisor for India. Return only valid JSON.');
+  try {
+    const clean = reply.replace(/```json|```/g,'').trim();
+    const schemes = JSON.parse(clean);
+    out.innerHTML = schemes.map(s => `
+      <div class="scheme-result">
+        <div class="scheme-name">${s.name}</div>
+        <div class="scheme-desc">${s.description}</div>
+        <div style="font-size:12px;color:var(--green);margin-top:4px">Benefit: ${s.benefit}</div>
+        <a href="${s.applyLink}" target="_blank" class="scheme-link">Apply / Learn more →</a>
+      </div>`).join('');
+  } catch {
+    out.innerHTML = `<div class="proposal-out">${reply}</div>`;
+  }
+}
+
+// ---- PROJECTS ----
+function openAddProject() {
+  document.getElementById('add-project-form').style.display = 'block';
+}
+
+function saveProject() {
+  const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+  projects.push({
+    id: Date.now(),
+    name: document.getElementById('proj-name').value,
+    desc: document.getElementById('proj-desc').value,
+    tech: document.getElementById('proj-tech').value,
+    status: document.getElementById('proj-status').value,
+    github: document.getElementById('proj-github').value,
+    next: document.getElementById('proj-next').value,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('projects', JSON.stringify(projects));
+  document.getElementById('add-project-form').style.display = 'none';
+  renderProjects();
+  notify('Project saved!');
+}
+
+function renderProjects() {
+  const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+  const list = document.getElementById('projects-list');
+  if (projects.length === 0) {
+    list.innerHTML = '<div class="card" style="text-align:center;color:var(--text3);padding:40px">No projects yet. Add your first project above.</div>';
+    return;
+  }
+  list.innerHTML = projects.map((p,i) => `
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div>
+          <div style="font-size:15px;font-weight:500">${p.name}</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">${p.desc}</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge ${statusBadge(p.status)}">${p.status}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteProject(${i})">Delete</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2)">
+        <span>Stack: <strong style="color:var(--accent)">${p.tech}</strong></span>
+        ${p.github ? `<a href="${p.github}" target="_blank" style="color:var(--teal)">GitHub →</a>` : ''}
+      </div>
+      ${p.next ? `<div style="margin-top:8px;font-size:12px;color:var(--amber)">Next: ${p.next}</div>` : ''}
+    </div>`).join('');
+}
+
+function deleteProject(i) {
+  const projects = JSON.parse(localStorage.getItem('projects') || '[]');
+  projects.splice(i,1);
+  localStorage.setItem('projects', JSON.stringify(projects));
+  renderProjects();
+  notify('Project deleted');
+}
+
+// ---- BOM CALCULATOR ----
+function addBomItem() {
+  const comp = document.getElementById('bom-comp').value.trim();
+  const qty = parseInt(document.getElementById('bom-qty').value) || 1;
+  const price = parseFloat(document.getElementById('bom-price').value) || 0;
+  const supplier = document.getElementById('bom-supplier').value;
+  if (!comp || !price) { notify('Enter component name and price', 'info'); return; }
+  bomItems.push({comp, qty, price, supplier});
+  document.getElementById('bom-comp').value = '';
+  document.getElementById('bom-price').value = '';
+  renderBom();
+}
+
+function addPreset(comp, qty, price, supplier) {
+  bomItems.push({comp, qty, price, supplier});
+  renderBom();
+}
+
+function renderBom() {
+  const list = document.getElementById('bom-list');
+  const total = document.getElementById('bom-total');
+  if (bomItems.length === 0) { list.innerHTML = ''; total.style.display = 'none'; return; }
+  list.innerHTML = `
+    <div class="bom-row" style="font-size:11px;color:var(--text3);font-weight:600;border-bottom:1px solid var(--border2)">
+      <span>Component</span><span>Qty</span><span>Unit ₹</span><span>Total ₹</span><span></span>
+    </div>` +
+    bomItems.map((b,i) => `
+    <div class="bom-row">
+      <span style="font-size:13px">${b.comp} <span style="font-size:11px;color:var(--text3)">(${b.supplier})</span></span>
+      <span style="font-family:var(--mono)">${b.qty}</span>
+      <span style="font-family:var(--mono)">₹${b.price}</span>
+      <span style="font-family:var(--mono);color:var(--accent)">₹${(b.qty * b.price).toFixed(0)}</span>
+      <button class="btn btn-danger btn-sm" onclick="bomItems.splice(${i},1);renderBom()">×</button>
+    </div>`).join('');
+  const sum = bomItems.reduce((a,b) => a + b.qty * b.price, 0);
+  document.getElementById('bom-total-val').textContent = '₹' + sum.toFixed(0);
+  document.getElementById('bom-margin-hint').textContent = `Suggested sell price (3× BOM): ₹${(sum*3).toFixed(0)} | With 50% margin: ₹${(sum*2).toFixed(0)}`;
+  total.style.display = 'block';
+}
+
+// ---- QUIZ ----
+const quizBank = [
+  {q:'What is the size of int in a 32-bit embedded system?',opts:['2 bytes','4 bytes','8 bytes','Platform dependent'],ans:1,exp:'On most 32-bit ARM systems (including ESP32), int is 4 bytes (32 bits). Always use stdint.h types like uint32_t for portability in embedded code.',topic:'C Programming'},
+  {q:'In C, what does `volatile` keyword tell the compiler?',opts:['Variable is constant','Variable may change unexpectedly','Variable is stored in flash','Variable is a pointer'],ans:1,exp:'`volatile` prevents the compiler from optimizing away reads/writes to a variable — critical for hardware registers and ISR-shared variables in embedded systems.',topic:'C Programming'},
+  {q:'What is the MQTT QoS level that guarantees exactly-once delivery?',opts:['QoS 0','QoS 1','QoS 2','QoS 3'],ans:2,exp:'QoS 2 uses a 4-step handshake (PUBLISH → PUBREC → PUBREL → PUBCOMP) to guarantee exactly-once delivery. Most IoT use QoS 1 (at-least-once) for balance.',topic:'IoT Protocols'},
+  {q:'ESP32 has how many cores?',opts:['1','2','4','8'],ans:1,exp:'ESP32 has a dual-core Xtensa LX6 processor (240 MHz). Core 0 runs WiFi/BT stack, Core 1 runs your Arduino loop() by default. Use xTaskCreatePinnedToCore() to control this.',topic:'ESP32 / Arduino'},
+  {q:'MAX30102 sensor measures which parameters?',opts:['Temperature and humidity','Heart rate and SpO2','ECG and blood pressure','GSR and temperature'],ans:1,exp:'MAX30102 is a pulse oximetry and heart rate monitor IC. It uses red (660nm) and IR (880nm) LEDs with a photodetector to measure SpO2 and heart rate via photoplethysmography (PPG).',topic:'Sensor Interfacing'},
+  {q:'What does UART stand for?',opts:['Universal Asynchronous Receiver-Transmitter','Unified Analog Register Transfer','Universal Array Read Terminal','Unit Address Register Table'],ans:0,exp:'UART is a serial communication protocol. Unlike SPI/I2C, it\'s asynchronous (no clock line). ESP32 has 3 UART ports. Default: TX=GPIO1, RX=GPIO3.',topic:'Embedded Systems'},
+  {q:'Which function correctly declares a pointer to an integer in C?',opts:['int ptr;','int *ptr;','int &ptr;','ptr int*;'],ans:1,exp:'`int *ptr;` declares a pointer to int. The asterisk (*) is part of the declaration. `ptr` holds a memory address, and `*ptr` dereferences it to get the value.',topic:'C Programming'},
+  {q:'BME280 communicates via which protocols?',opts:['UART only','SPI only','I2C only','Both I2C and SPI'],ans:3,exp:'BME280 supports both I2C (address 0x76 or 0x77) and SPI (up to 10MHz). I2C is easier for prototyping, SPI is faster. On ESP32, use Wire.h for I2C.',topic:'Sensor Interfacing'},
+  {q:'What is the default I2C speed in Arduino/ESP32?',opts:['10 kHz','100 kHz','400 kHz','1 MHz'],ans:1,exp:'Default I2C is 100 kHz (Standard Mode). You can set Fast Mode (400 kHz) with Wire.setClock(400000). Most sensors support both modes.',topic:'ESP32 / Arduino'},
+  {q:'In MQTT, what is a "broker"?',opts:['A device that publishes data','A server that routes messages','A database for IoT data','A protocol for encryption'],ans:1,exp:'The MQTT broker (e.g., Mosquitto, HiveMQ) is the central server that receives messages from publishers and routes them to subscribers based on topics. ESP32 acts as client.',topic:'IoT Protocols'},
+];
+
+function loadQuiz() {
+  const filter = document.getElementById('quiz-filter')?.value || 'All topics';
+  let bank = filter === 'All topics' ? quizBank : quizBank.filter(q => q.topic === filter);
+  quizData = [...bank].sort(() => Math.random() - .5).slice(0, 5);
+  quizIdx = 0; quizCorrect = 0; quizWrong = 0;
+  document.getElementById('quiz-correct').textContent = 0;
+  document.getElementById('quiz-wrong').textContent = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  if (quizIdx >= quizData.length) {
+    document.getElementById('quiz-question').textContent = `Session complete! Score: ${quizCorrect}/${quizData.length}`;
+    document.getElementById('quiz-options').innerHTML = `<button class="btn btn-primary" onclick="loadQuiz()">New session</button>`;
+    localStorage.setItem('last-quiz-score', `${quizCorrect}/${quizData.length}`);
+    return;
+  }
+  const q = quizData[quizIdx];
+  document.getElementById('quiz-qnum').textContent = quizIdx + 1;
+  document.getElementById('quiz-topic').textContent = q.topic;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-explanation').style.display = 'none';
+  document.getElementById('quiz-options').innerHTML = q.opts.map((o,i) =>
+    `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('');
+}
+
+function answerQuiz(i) {
+  const q = quizData[quizIdx];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach((b,j) => { b.disabled = true; if(j===q.ans) b.classList.add('correct'); });
+  if (i !== q.ans) { btns[i].classList.add('wrong'); quizWrong++; }
+  else quizCorrect++;
+  document.getElementById('quiz-correct').textContent = quizCorrect;
+  document.getElementById('quiz-wrong').textContent = quizWrong;
+  const expEl = document.getElementById('quiz-explanation');
+  expEl.textContent = q.exp;
+  expEl.style.display = 'block';
+  quizIdx++;
+  setTimeout(showQuestion, 2200);
+}
+
+// ---- STUDY TRACKER ----
+function logStudy() {
+  const topic = document.getElementById('study-topic').value.trim();
+  const hours = parseFloat(document.getElementById('study-hours').value);
+  const notes = document.getElementById('study-notes').value;
+  if (!topic || !hours) { notify('Enter topic and hours', 'info'); return; }
+  const logs = JSON.parse(localStorage.getItem('study-log') || '[]');
+  const today = new Date().toDateString();
+  logs.unshift({topic, hours, notes, date: today, ts: Date.now()});
+  localStorage.setItem('study-log', JSON.stringify(logs));
+  updateStreak();
+  renderStudyLog();
+  document.getElementById('study-topic').value = '';
+  document.getElementById('study-hours').value = '';
+  document.getElementById('study-notes').value = '';
+  notify(`Logged ${hours}h on ${topic}!`);
+}
+
+function updateStreak() {
+  const logs = JSON.parse(localStorage.getItem('study-log') || '[]');
+  const days = [...new Set(logs.map(l => l.date))];
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 100; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    if (days.includes(d.toDateString())) streak++;
+    else if (i > 0) break;
+  }
+  localStorage.setItem('streak', streak);
+  document.getElementById('streak-num').textContent = streak;
+  document.getElementById('dash-streak').textContent = streak;
+}
+
+function renderStudyLog() {
+  const logs = JSON.parse(localStorage.getItem('study-log') || '[]');
+  const list = document.getElementById('study-log-list');
+  if (!list) return;
+  list.innerHTML = logs.slice(0,10).map(l => `
+    <div style="padding:7px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:13px;font-weight:500">${l.topic}</span>
+        <span style="font-size:11px;color:var(--teal);font-family:var(--mono)">${l.hours}h</span>
+      </div>
+      <div style="font-size:11px;color:var(--text3)">${l.date}</div>
+    </div>`).join('') || '<div style="font-size:12px;color:var(--text3)">No logs yet</div>';
+
+  const grid = document.getElementById('tracker-grid');
+  if (!grid) return;
+  const days = [...new Set(logs.map(l => l.date))];
+  const today = new Date();
+  grid.innerHTML = Array.from({length:30}, (_,i) => {
+    const d = new Date(today); d.setDate(d.getDate() - (29-i));
+    const ds = d.toDateString();
+    const isToday = i === 29;
+    const done = days.includes(ds);
+    return `<div class="tracker-day ${done?'done':''} ${isToday&&!done?'today':''}" title="${ds}">${d.getDate()}</div>`;
+  }).join('');
+}
+
+// ---- INCOME TRACKER ----
+function logIncome() {
+  const client = document.getElementById('inc-client').value.trim();
+  const amount = parseFloat(document.getElementById('inc-amount').value);
+  const date = document.getElementById('inc-date').value || new Date().toISOString().split('T')[0];
+  if (!client || !amount) { notify('Enter client name and amount', 'info'); return; }
+  const log = JSON.parse(localStorage.getItem('income-log') || '[]');
+  log.unshift({client, amount, date});
+  localStorage.setItem('income-log', JSON.stringify(log));
+  renderIncome();
+  document.getElementById('inc-client').value = '';
+  document.getElementById('inc-amount').value = '';
+  notify(`₹${amount.toLocaleString('en-IN')} logged!`);
+}
+
+function updateIncomeGoal() {
+  const target = parseFloat(document.getElementById('income-target').value) || 0;
+  localStorage.setItem('income-target', target);
+  renderIncome();
+}
+
+function renderIncome() {
+  const log = JSON.parse(localStorage.getItem('income-log') || '[]');
+  const target = parseFloat(localStorage.getItem('income-target') || 0);
+  const thisMonth = new Date().getMonth();
+  const earned = log.filter(i => new Date(i.date).getMonth() === thisMonth).reduce((a,b) => a + b.amount, 0);
+  const pct = target > 0 ? Math.min(100, (earned/target)*100) : 0;
+  const bar = document.getElementById('income-bar-fill');
+  if (bar) bar.style.width = pct + '%';
+  const ev = document.getElementById('income-earned-val');
+  const tv = document.getElementById('income-target-val');
+  const ti = document.getElementById('income-target');
+  if (ev) ev.textContent = '₹' + earned.toLocaleString('en-IN');
+  if (tv) tv.textContent = '₹' + (target||0).toLocaleString('en-IN');
+  if (ti && !ti.value) ti.value = target || '';
+  const list = document.getElementById('income-log');
+  if (list) list.innerHTML = log.slice(0,20).map(l => `
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-size:13px">${l.client}</div>
+        <div style="font-size:11px;color:var(--text3)">${l.date}</div>
+      </div>
+      <span style="font-family:var(--mono);color:var(--green);font-weight:500">₹${l.amount.toLocaleString('en-IN')}</span>
+    </div>`).join('') || '<div style="font-size:12px;color:var(--text3)">No payments logged yet</div>';
+}
+
+// ---- POMODORO ----
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-btn').textContent = 'Resume';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-btn').textContent = 'Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds--;
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timer-btn').textContent = 'Start';
+        pomodoroCount++;
+        pomodoroMins += timerMinutes;
+        const task = document.getElementById('focus-task').value || 'Focus session';
+        const pomoLog = JSON.parse(localStorage.getItem('pomo-log') || '[]');
+        pomoLog.unshift({task, mins: timerMinutes, time: new Date().toLocaleTimeString()});
+        localStorage.setItem('pomo-log', JSON.stringify(pomoLog));
+        localStorage.setItem('pomo-today', pomodoroCount);
+        renderPomo();
+        notify(`Session done! ${timerMinutes} mins focused on: ${task}`);
+        timerSeconds = timerMinutes * 60;
+        updateTimerDisplay();
+      } else updateTimerDisplay();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = timerMinutes * 60;
+  document.getElementById('timer-btn').textContent = 'Start';
+  updateTimerDisplay();
+}
+
+function setTimer(mins, mode) {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerMinutes = mins;
+  timerSeconds = mins * 60;
+  document.getElementById('timer-mode').textContent = mode;
+  document.getElementById('timer-btn').textContent = 'Start';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds/60).toString().padStart(2,'0');
+  const s = (timerSeconds%60).toString().padStart(2,'0');
+  document.getElementById('timer-display').textContent = `${m}:${s}`;
+}
+
+function renderPomo() {
+  document.getElementById('pomo-count').textContent = pomodoroCount;
+  document.getElementById('pomo-mins').textContent = pomodoroMins;
+  const log = JSON.parse(localStorage.getItem('pomo-log') || '[]');
+  const list = document.getElementById('pomo-log');
+  if (list) list.innerHTML = log.slice(0,10).map(l => `
+    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:12px;color:var(--text2)">${l.task}</span>
+      <span style="font-size:11px;font-family:var(--mono);color:var(--accent)">${l.mins}m · ${l.time}</span>
+    </div>`).join('') || '<div style="font-size:12px;color:var(--text3)">No sessions yet</div>';
+}
+
+// ---- JOURNAL ----
+async function saveJournal() {
+  const wins = document.getElementById('j-wins').value.trim();
+  const block = document.getElementById('j-block').value.trim();
+  const plan = document.getElementById('j-plan').value.trim();
+  if (!wins) { notify('Write at least your wins', 'info'); return; }
+  const prompt = `KSK (embedded systems engineer, Hyderabad) wrote this daily journal:
+Wins: ${wins}
+Blockers: ${block}
+Tomorrow's plan: ${plan}
+
+Write a 2-sentence honest, motivating reflection for him. Be direct and specific. End with one actionable tip for tomorrow.`;
+  const reflection = await callClaude([{role:'user',content:prompt}], 'You are a personal development mentor for an ambitious young engineer in India.');
+  const entries = JSON.parse(localStorage.getItem('journal') || '[]');
+  entries.unshift({wins, block, plan, reflection, date: new Date().toLocaleDateString('en-IN', {weekday:'short',day:'numeric',month:'short'})});
+  localStorage.setItem('journal', JSON.stringify(entries));
+  document.getElementById('j-wins').value = '';
+  document.getElementById('j-block').value = '';
+  document.getElementById('j-plan').value = '';
+  renderJournal();
+  notify('Journal saved!');
+}
+
+function renderJournal() {
+  const entries = JSON.parse(localStorage.getItem('journal') || '[]');
+  const list = document.getElementById('journal-list');
+  if (!list) return;
+  list.innerHTML = entries.map(e => `
+    <div class="journal-entry">
+      <div class="journal-date">${e.date}</div>
+      <div class="journal-text"><strong style="color:var(--green)">Wins:</strong> ${e.wins}</div>
+      ${e.block ? `<div class="journal-text" style="margin-top:4px"><strong style="color:var(--rose)">Blockers:</strong> ${e.block}</div>` : ''}
+      ${e.plan ? `<div class="journal-text" style="margin-top:4px"><strong style="color:var(--amber)">Tomorrow:</strong> ${e.plan}</div>` : ''}
+      ${e.reflection ? `<div class="journal-reflection">${e.reflection}</div>` : ''}
+    </div>`).join('') || '<div style="font-size:12px;color:var(--text3)">No entries yet</div>';
+}
+
+// ---- CLAUDE API CALL ----
+async function callClaude(messages, system) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system,
+        messages
+      })
+    });
+    const data = await res.json();
+    return data.content?.[0]?.text || 'Sorry, I could not get a response. Please try again.';
+  } catch(e) {
+    return 'Connection error. Please check your internet and try again.';
+  }
+}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', () => {
+  refreshDashboard();
+  renderStudyLog();
+  renderProjects();
+  renderIncome();
+  renderPomo();
+  renderJournal();
+  renderBom();
+
+  const incDate = document.getElementById('inc-date');
+  if (incDate) incDate.value = new Date().toISOString().split('T')[0];
+
+  // Init projects with KSK's real projects if empty
+  if (!localStorage.getItem('projects')) {
+    const defaults = [
+      {id:1,name:'Vital Nova Pod',desc:'Smart infant monitoring system — SpO2, temperature, MQTT',tech:'ESP32, MAX30102, BME280, MQTT',status:'In progress',github:'https://github.com/Kethur-saikrishna',next:'Add cloud dashboard and alert system',date:new Date().toISOString()},
+      {id:2,name:'VitaWatch',desc:'Wearable health monitor with OLED display and vibration alerts',tech:'ESP32-S3, MAX30102, BME280, OLED',status:'In progress',github:'https://github.com/Kethur-saikrishna',next:'Test sensor accuracy and power consumption',date:new Date().toISOString()},
+      {id:3,name:'Rural IoT Health Dashboard',desc:'Web platform for community health monitoring in rural clinics',tech:'ESP32, React, Node.js, MQTT, MongoDB',status:'Planning',github:'',next:'Define MVP scope and sensor hardware BOM',date:new Date().toISOString()},
+    ];
+    localStorage.setItem('projects', JSON.stringify(defaults));
+    renderProjects();
+    refreshDashboard();
+  }
+});
+</script>
+</body>
+</html>
